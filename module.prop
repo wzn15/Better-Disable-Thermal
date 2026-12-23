@@ -1,0 +1,6 @@
+id=better_disable_thermal
+name=Better Disable Thermal
+version=v2.0.0
+versionCode=200
+author=Better Disable Thermal
+description=Android 13+ hardened universal thermal disabler (Magisk / KernelSU / APatch). Disables vendor & framework throttling with anti-kernel-panic guards, trip-order protection, AIDL/HIDL HAL handling, and automatic bootloop safety trip.

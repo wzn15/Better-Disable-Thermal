@@ -1,0 +1,15 @@
+# Better Disable Thermal v2.0.0 - System Properties (Android 13+)
+# Applied systemlessly via resetprop on Magisk, KernelSU, and APatch.
+# Intentionally avoids init.svc.*, ro.hardware.*, or unrelated system props.
+
+persist.sys.thermal.enable=0
+persist.vendor.thermal.enable=0
+vendor.thermal.enable=0
+ro.vendor.thermal.enable=0
+debug.thermal.throttle.support=no
+persist.vendor.disable.thermal.control=1
+persist.sys.disable.thermal=1
+persist.vendor.qti.thermal.config=0
+ro.mtk_thermal_support=0
+persist.vendor.mtk.thermal.enable=0
+vendor.powerhal.thermal.disable=1

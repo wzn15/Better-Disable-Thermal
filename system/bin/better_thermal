@@ -1,0 +1,73 @@
+#!/system/bin/sh
+# Better Disable Thermal v2.0.0 - CLI helper (/system/bin/better_thermal)
+# Usage: su -c better_thermal [status|apply|restore|config|log|reset-guard|help]
+
+MODDIR="/data/adb/modules/better_disable_thermal"
+CORE="$MODDIR/common/thermal_core.sh"
+
+if [ ! -f "$CORE" ]; then
+    echo "Error: Better Disable Thermal library not found at $CORE"
+    exit 1
+fi
+. "$CORE"
+
+if [ "$(id -u 2>/dev/null || echo 1)" -ne 0 ]; then
+    echo "Please run as root: su -c better_thermal ${1:-status}"
+    exit 1
+fi
+
+case "${1:-status}" in
+    status)
+        bdt_print_status
+        ;;
+    apply|disable)
+        BDT_QUIET=0
+        bdt_apply_all
+        echo ""
+        bdt_print_status
+        ;;
+    restore|enable)
+        bdt_restore
+        echo "Thermal controls restored (best effort)."
+        echo "Reboot for 100% stock configs and system properties."
+        ;;
+    reset-guard)
+        bdt_boot_guard_clear
+        rm -f "$MODDIR/disable" 2>/dev/null || true
+        echo "Boot guard counter cleared (and disable flag removed if present)."
+        ;;
+    config)
+        bdt_init_dirs
+        if [ -f "$BDT_CONFIG" ]; then
+            echo "=== $BDT_CONFIG ==="
+            cat "$BDT_CONFIG"
+        else
+            echo "Config file not found at $BDT_CONFIG"
+        fi
+        ;;
+    log)
+        if [ -f "$BDT_LOG" ]; then
+            tail -n "${2:-60}" "$BDT_LOG"
+        else
+            echo "Log file not found at $BDT_LOG"
+        fi
+        ;;
+    help|-h|--help)
+        echo "Better Disable Thermal v2.0.0 CLI"
+        echo "Usage: su -c better_thermal <command>"
+        echo ""
+        echo "Commands:"
+        echo "  status          Show live daemons, zones, protected sensors & temps"
+        echo "  apply           Re-apply all panic-safe thermal disable overrides"
+        echo "  restore         Unlock sysfs, re-enable zones, restart stopped services"
+        echo "  reset-guard     Clear boot-guard counter after a manual check"
+        echo "  config          Print /data/adb/better_disable_thermal/config.conf"
+        echo "  log [lines]     Show last N lines of bdt.log (default 60)"
+        echo "  help            Show this help message"
+        ;;
+    *)
+        echo "Unknown command: $1"
+        echo "Run: su -c better_thermal help"
+        exit 1
+        ;;
+esac
